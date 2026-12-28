@@ -1,0 +1,36 @@
+# Blueprint de Render: un Web Service (Node) y una base PostgreSQL gratuita.
+# La base se conecta al servicio con la URL interna (DATABASE_URL).
+# El valor de ADMIN_PIN se pide en el panel de Render al aplicar el Blueprint.
+databases:
+  - name: gameover-bingo-db
+    plan: free
+    region: oregon
+    databaseName: gameover_bingo
+    user: bingo
+
+services:
+  - type: web
+    name: gameover-bingo-v2
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PIN
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gameover-bingo-db
+          property: connectionString
+      # URL interna de Render: TLS no es obligatorio.
+      - key: DATABASE_SSL
+        value: "false"
+      - key: CURRENCY
+        value: USD
+      - key: DEFAULT_PRICE
+        value: "5"

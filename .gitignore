@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Datos locales de desarrollo (archivo JSON y temporales de escritura atómica)
+data/
+*.tmp
+*.pid
+logs/
+*.log
+
+npm-debug.log*
+.DS_Store

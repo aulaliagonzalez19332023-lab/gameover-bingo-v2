@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="GameOver Bingo: elige tus tablas 5x5, revisa el total y resérvalas." />
+  <title>GameOver Bingo · Tablas disponibles</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">GO</span>
+        <div class="brand__text">
+          <h1 class="brand__title">GameOver Bingo</h1>
+          <p class="brand__subtitle">Elige tus tablas 5×5 y resérvalas antes de que se ocupen.</p>
+        </div>
+      </div>
+      <div class="topbar__meta">
+        <div class="chip">
+          <span class="chip__label">Precio por tabla</span>
+          <strong class="chip__value" id="header-price">—</strong>
+        </div>
+        <div class="chip">
+          <span class="chip__label">Ronda</span>
+          <strong class="chip__value" id="header-round">—</strong>
+        </div>
+      </div>
+      <button type="button" class="btn btn--ghost topbar__admin" id="open-admin">Administración</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="toolbar" aria-label="Filtros y actualización">
+      <div class="filters" id="filters" role="group" aria-label="Filtrar tablas por estado">
+        <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">Todas <span class="filter__count" data-count="all">0</span></button>
+        <button type="button" class="filter" data-filter="available" aria-pressed="false">Disponibles <span class="filter__count" data-count="available">0</span></button>
+        <button type="button" class="filter" data-filter="reserved" aria-pressed="false">Reservadas <span class="filter__count" data-count="reserved">0</span></button>
+        <button type="button" class="filter" data-filter="sold" aria-pressed="false">Vendidas <span class="filter__count" data-count="sold">0</span></button>
+      </div>
+      <button type="button" class="btn btn--ghost toolbar__refresh" id="refresh">Actualizar</button>
+    </section>
+
+    <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+    <section class="boards" id="boards" aria-label="Tablas de bingo" aria-live="polite" aria-busy="true"></section>
+    <p class="empty" id="empty-state" hidden>No hay tablas con este filtro.</p>
+  </main>
+
+  <footer class="summary" aria-label="Resumen de selección">
+    <div class="summary__inner">
+      <div class="summary__stats">
+        <div class="summary__stat">
+          <span class="summary__label" id="summary-caption">Tablas elegidas</span>
+          <strong class="summary__value" id="summary-count">0</strong>
+        </div>
+        <div class="summary__stat">
+          <span class="summary__label">Precio unitario</span>
+          <strong class="summary__value" id="summary-unit">—</strong>
+        </div>
+        <div class="summary__stat summary__stat--total">
+          <span class="summary__label">Total</span>
+          <strong class="summary__value summary__value--total" id="summary-total">—</strong>
+        </div>
+        <button type="button" class="summary__clear" id="clear-selection" disabled aria-label="Limpiar selección">Limpiar</button>
+      </div>
+      <div class="summary__actions">
+        <button type="button" class="btn btn--ghost btn--sm" id="copy-summary" disabled aria-label="Copiar resumen para WhatsApp">
+          <span class="label-long">Copiar resumen</span><span class="label-short">Copiar</span>
+        </button>
+        <a class="btn btn--secondary btn--sm is-disabled" id="share-whatsapp" role="button" aria-disabled="true" aria-label="Compartir resumen por WhatsApp" target="_blank" rel="noopener noreferrer">
+          <span class="label-long">Compartir por WhatsApp</span><span class="label-short">WhatsApp</span>
+        </a>
+        <button type="button" class="btn btn--primary" id="reserve" disabled>
+          <span class="label-long">Reservar selección</span><span class="label-short">Reservar</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="admin" id="admin-dialog" aria-labelledby="admin-title">
+    <div class="admin__head">
+      <div>
+        <h2 class="admin__title" id="admin-title">Administración</h2>
+        <p class="admin__hint">El PIN se valida en el servidor y no se guarda en el navegador.</p>
+      </div>
+      <button type="button" class="admin__close" id="admin-close" aria-label="Cerrar panel de administración">×</button>
+    </div>
+
+    <p class="notice" id="admin-message" role="status" aria-live="polite" hidden></p>
+
+    <section class="admin__block" id="admin-login">
+      <p class="admin__hint">Ingresa el PIN de administración para cambiar el precio y el estado de las tablas.</p>
+      <label class="field" for="admin-pin">
+        <span class="field__label">PIN de administración</span>
+        <input class="input" id="admin-pin" type="password" autocomplete="off" placeholder="••••" />
+      </label>
+      <button type="button" class="btn btn--primary" id="admin-enter">Ingresar</button>
+    </section>
+
+    <section id="admin-panel" hidden>
+      <form class="admin__block" id="price-form">
+        <h3 class="admin__subtitle">Precio por tabla</h3>
+        <p class="admin__current">Precio guardado: <strong id="admin-current-price">—</strong> <span class="admin__muted">(<span id="admin-currency">USD</span>)</span></p>
+        <label class="field" for="price-input">
+          <span class="field__label">Nuevo precio</span>
+          <input class="input" id="price-input" type="number" min="0.01" step="0.01" inputmode="decimal" required />
+        </label>
+        <button type="submit" class="btn btn--primary">Guardar precio</button>
+      </form>
+
+      <form class="admin__block" id="status-form">
+        <h3 class="admin__subtitle">Estado de tablas</h3>
+        <p class="admin__hint">Escribe los IDs separados por coma, por ejemplo: 003, 007</p>
+        <label class="field" for="status-ids">
+          <span class="field__label">IDs de tablas</span>
+          <input class="input" id="status-ids" type="text" placeholder="003, 007" autocomplete="off" required />
+        </label>
+        <label class="field" for="status-value">
+          <span class="field__label">Nuevo estado</span>
+          <select class="input" id="status-value">
+            <option value="available">Disponible</option>
+            <option value="reserved">Reservada</option>
+            <option value="sold">Vendida</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn--secondary">Cambiar estado</button>
+      </form>
+
+      <div class="admin__block">
+        <h3 class="admin__subtitle">Ronda</h3>
+        <p class="admin__hint">Reiniciar ronda libera todas las tablas y suma 1 a la ronda. El precio guardado se conserva.</p>
+        <button type="button" class="btn btn--danger" id="reset-round">Reiniciar ronda</button>
+      </div>
+    </section>
+  </dialog>
+</body>
+</html>
